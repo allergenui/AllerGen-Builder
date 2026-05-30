@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AllerGen Builder V6</title>
+  <link rel="stylesheet" href="builder.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div>
+      
+      <h1>Review and Confirm the Allergy Information Before Your Website Goes Live</h1>
+      
+    </div>
+    <div class="hero-actions project-tools">
+      <label class="file-button">
+        Import Intake File
+        <input id="importInput" type="file" accept=".json,application/json" />
+      </label>
+      <button id="saveProjectBtn" class="secondary">Save Project</button>
+      <button id="restoreProjectBtn" class="secondary">Restore Auto-Save</button>
+      <button id="loadSampleBtn" class="secondary">Load Sample</button>
+      <button id="exportBtn" class="primary">Export Website ZIP</button>
+    </div>
+  </header>
+
+  <main class="layout builder-layout-v5">
+    <aside class="sidebar">
+      <button class="nav-btn active" data-view="setup">1. Setup</button>
+      <button class="nav-btn" data-view="dashboard">2. Review Dashboard</button>
+      <button class="nav-btn" data-view="review">3. Review Menu</button>
+      <button class="nav-btn" data-view="preview">4. Guest Preview</button>
+      <button class="nav-btn" data-view="export">5. Export Checklist</button>
+    </aside>
+
+    <section class="workspace">
+      <section class="view active" id="view-setup">
+        <div class="panel">
+          <h2>Import / Setup</h2>
+          <p class="hint">Import an Intake file, drag a JSON file into the box below, then make any final edits before export. Your work auto-saves in this browser.</p>
+
+          <div id="builderDropZone" class="drop-zone" tabindex="0">
+            <strong>Drag and drop an AllerGen Intake JSON file here</strong>
+            <span>or use the Import Intake File button above</span>
+          </div>
+
+          <div id="autosaveNotice" class="autosave-notice">No project loaded yet.</div>
+
+          <div class="grid two">
+            <label>Restaurant Name <input id="restaurantName" placeholder="Example: Restaurant Name" /></label>
+            <label>Menu Version / Date <input id="menuVersion" placeholder="Optional" /></label>
+            <label>Contact Name <input id="contactName" placeholder="Optional" /></label>
+            <label>Contact Email <input id="contactEmail" placeholder="Optional" /></label>
+          </div>
+          <label>Disclaimer
+            <textarea id="disclaimer" rows="4">Always tell your server about allergies before ordering. Ingredient lists can change, and cross-contact may be possible.</textarea>
+          </label>
+
+          <h2 style="margin-top:22px;">Allergens</h2>
+          <p class="hint">Separate allergens with commas. Refresh after changing this list.</p>
+          <textarea id="allergensInput" rows="5">Milk, Egg, Fish, Shellfish, Tree Nuts, Peanuts, Wheat/Gluten, Soy/Soybean, Sesame</textarea>
+          <button id="refreshAllergensBtn" class="secondary" style="margin-top:12px;">Refresh Allergen List</button>
+        </div>
+      </section>
+
+      <section class="view" id="view-dashboard">
+        <div class="panel">
+          <div class="row">
+            <div>
+              <h2>Review Dashboard</h2>
+              <p class="hint">Use this overview before sitting down with the chef or manager.</p>
+            </div>
+            <button id="markAllReviewedBtn" class="secondary">Mark All Reviewed</button>
+          </div>
+
+          <div class="summary-grid-v5">
+            <article><span>Restaurant</span><strong id="dashRestaurant">None</strong></article>
+            <article><span>Sections</span><strong id="dashSections">0</strong></article>
+            <article><span>Menu Items</span><strong id="dashItems">0</strong></article>
+            <article><span>Reviewed</span><strong id="dashReviewed">0 / 0</strong></article>
+            <article><span>Clear</span><strong id="dashClear">0</strong></article>
+            <article><span>Cross</span><strong id="dashCross">0</strong></article>
+            <article><span>Contains</span><strong id="dashContains">0</strong></article>
+            <article><span>Missing</span><strong id="dashMissing">0</strong></article>
+          </div>
+
+          <h2 style="margin-top:22px;">Sections</h2>
+          <div id="sectionDashboard" class="section-dashboard"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-review">
+        <div class="panel">
+          <div class="row">
+            <div>
+              <h2>Review Menu</h2>
+              <p class="hint">Search and filter items, then open the item editor to review allergen details. Each card shows a clean allergen summary.</p>
+            </div>
+            <button id="addSectionBtn" class="primary">Add Section</button>
+          </div>
+
+          <div class="review-quick-actions">
+            <button id="nextNeedsReviewBtn" class="primary">Next Needs Review</button>
+            <button id="clearFiltersBtn" class="secondary">Clear Filters</button>
+            <button id="showNeedsReviewBtn" class="secondary">Show Needs Review</button>
+          </div>
+
+          <div class="review-toolbar">
+            <input id="searchInput" placeholder="Search menu items, descriptions, or notes..." />
+            <select id="sectionFilter"></select>
+            <select id="statusFilter">
+              <option value="all">Show All</option>
+              <option value="needs-review">Needs Review</option>
+              <option value="missing">Missing Status</option>
+              <option value="contains">Has Contains</option>
+              <option value="cross">Has Cross</option>
+              <option value="notes">Has Notes</option>
+            </select>
+            <select id="allergenFilter">
+              <option value="all">All Allergens</option>
+            </select>
+          </div>
+
+          <div id="sectionsContainer" class="sections review-sections"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-preview">
+        <div class="panel">
+          <div class="row">
+            <div>
+              <h2>Guest Website Preview</h2>
+              <p class="hint">Preview the final guest-facing allergen website.</p>
+            </div>
+            <button id="previewBtn" class="secondary">Refresh Preview</button>
+          </div>
+          <iframe id="previewFrame" title="Preview"></iframe>
+        </div>
+      </section>
+
+      <section class="view" id="view-export">
+        <div class="panel">
+          <div class="row">
+            <div>
+              <h2>Pre-Export Checklist</h2>
+              <p class="hint">Use this final check before exporting the restaurant website.</p>
+            </div>
+            <button id="exportBtn2" class="primary">Export Website ZIP</button>
+          </div>
+
+          <div id="checklist" class="checklist"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="editorModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="row">
+        <div>
+          <p class="eyebrow">Menu Item</p>
+          <h2 id="editorTitle">Edit Item</h2>
+        </div>
+        <button id="closeEditorBtn" class="secondary">Close</button>
+      </div>
+
+      <div class="editor-shortcuts">Tip: Press <strong>Ctrl/⌘ + S</strong> to save, or <strong>Esc</strong> to close.</div>
+
+      <label>Item Name <input id="editItemName" /></label>
+      <label>Description <textarea id="editItemDescription" rows="3" placeholder="Optional description shown on the guest website"></textarea></label>
+      <label>Internal Review Notes <textarea id="editItemNotes" rows="3" placeholder="Optional internal notes. These do not show on the guest website."></textarea></label>
+
+      <label class="reviewed-toggle">
+        <input id="editItemReviewed" type="checkbox" />
+        <span>Mark this item reviewed with chef/manager</span>
+      </label>
+
+      <div class="allergen-editor-header">
+        <span>Allergen</span>
+        <span>Clear</span>
+        <span>Cross</span>
+        <span>Contains</span>
+        <span>Chef-Review Note</span>
+      </div>
+      <div id="allergenStatusEditor" class="allergen-status-editor"></div>
+
+      <div class="modal-actions">
+        <button id="deleteItemBtn" class="danger">Delete Item</button>
+        <button id="saveItemBtn" class="primary">Save Item</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="builder.js"></script>
+</body>
+</html>
